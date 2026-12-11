@@ -82,10 +82,9 @@ def home():
                         <button onclick="eliminarRegistro({c['id']})" style="background:none; border:none; cursor:pointer; font-size:16px; padding:4px;">❌</button>
                     </div>
                     """
-
-       return f"""<!DOCTYPE html>
+    return f"""<!DOCTYPE html>
     <html lang="es"><head><meta charset="UTF-8">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎉</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧡</text></svg>">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Junta Boston</title>
     *{{ margin:0; padding:0; box-sizing:border-box; font-family:sans-serif; }}
     body{{ min-height:100vh; padding:15px; display:flex; flex-direction:column; align-items:center; background:linear-gradient(135deg, #faf5ff, #fff7ed); }}

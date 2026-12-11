@@ -96,7 +96,7 @@ def home():
     <div class="card">
         <div style="text-align:center; margin-bottom:20px;">
             <div style="width: 70px; height: 70px; background: #ea580c; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto; box-shadow: 0 4px 12px rgba(234,88,12,0.2);">
-                <span style="color: white; font-weight: bold; font-size: 24px; letter-spacing: 1px;">DC</span>
+                <span style="color: white; font-weight: bold; font-size: 24px; letter-spacing: 1px;">DCC</span>
             </div>
             <div style="font-size:12px; font-weight:700; color:#ea580c; letter-spacing:1px;">DEFENSA CIVIL COLOMBIANA</div>
             <h1 style="color:#6d28d9; font-size:26px; margin-top:5px;">Registro de Cumpleaños</h1>
@@ -114,7 +114,7 @@ def home():
         </form>
     </div>
     <div class="card">
-        <h2 style="color:#6d28d9; font-size:20px; margin-bottom:15px; text-align:center;">📅 Calendario de la Junta</h2>
+        <h2 style="color:#6d28d9; font-size:20px; margin-bottom:15px; text-align:center;">Calendario de la Junta</h2>
         <div id="lista">{html_regs}</div>
     </div>
     <script>

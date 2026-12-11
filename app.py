@@ -42,6 +42,7 @@ def obtener_cumpleanos():
         cursor.execute("SELECT id, nombre, telefono, correo, mes, dia FROM cumpleanos ORDER BY id ASC;")
         filas = cursor.fetchall()
         for f in filas:
+total_registrados = len(cumples)
             registros.append({
                 "id": f[0], "nom": f[1], "tel": f[2], "cor": f[3], "mes": f[4], "dia": f[5]
             })

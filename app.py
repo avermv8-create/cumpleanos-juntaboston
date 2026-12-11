@@ -83,10 +83,10 @@ def home():
                     </div>
                     """
 
-    return f"""<!DOCTYPE html>
-    <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Junta Boston</title>
-    <style>
+       return f"""<!DOCTYPE html>
+    <html lang="es"><head><meta charset="UTF-8">
     <link rel="icon" type="image/png" href="https://wikimedia.org">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Junta Boston</title>
     *{{ margin:0; padding:0; box-sizing:border-box; font-family:sans-serif; }}
     body{{ min-height:100vh; padding:15px; display:flex; flex-direction:column; align-items:center; background:linear-gradient(135deg, #faf5ff, #fff7ed); }}
     .card{{ width:100%; max-width:500px; background:#ffffff; border-radius:28px; overflow:hidden; box-shadow:0 15px 35px rgba(0,0,0,.08); margin-bottom:25px; padding:25px; }}

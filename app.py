@@ -98,6 +98,7 @@ def home():
         <div style="text-align:center; margin-bottom:20px;">
             <div style="width: 70px; height: 70px; background: #ea580c; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto; box-shadow: 0 4px 12px rgba(234,88,12,0.2);">
                 <span style="color: white; font-weight: bold; font-size: 24px; letter-spacing: 1px;">DCC</span>
+Calendario ({total_registrados} Registrados)
             </div>
             <div style="font-size:12px; font-weight:700; color:#ea580c; letter-spacing:1px;">DEFENSA CIVIL COLOMBIANA</div>
             <h1 style="color:#6d28d9; font-size:26px; margin-top:5px;">Registro de Cumpleaños</h1>

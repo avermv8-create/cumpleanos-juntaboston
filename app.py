@@ -1,26 +1,63 @@
 from flask import Flask, request, jsonify
+import psycopg2
 import re
+import os
 
 app = Flask(__name__)
 
+# CONFIGURACIÓN DE LA BASE DE DATOS
+# Render inyecta la URL de la base de datos automáticamente si la configuras,
+# o puedes pegar la "External Database URL" directamente entre las comillas si prefieres de forma manual:
+DATABASE_URL = os.environ.get('DATABASE_URL', "postgresql://mariana:BaeYxgeNHZJAYfee9syIbSfwyUcp2Tql@dpg-dcdiicdg1s2s738lamqg-a.oregon-postgres.render.com/juntaboston")
+
 MESES_AÑO = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
+
+def conectar_db():
+    return psycopg2.connect(DATABASE_URL, sslmode='require')
+
+# Crear la tabla automáticamente si no existe al arrancar
+def inicializar_tabla():
+    try:
+        conn = conectar_db()
+        cursor = conn.cursor()
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS cumpleanos (
+                id SERIAL PRIMARY KEY,
+                nombre VARCHAR(100),
+                telefono VARCHAR(30),
+                correo VARCHAR(100),
+                mes VARCHAR(20),
+                dia VARCHAR(5)
+            );
+        """)
+        conn.commit()
+        cursor.close()
+        conn.close()
+    except Exception as e:
+        print("Error al inicializar la tabla:", e)
+
+inicializar_tabla()
 
 def obtener_cumpleanos():
     registros = []
     try:
-        with open("cumpleanos.txt", "r", encoding="utf-8") as f:
-            for i, linea in enumerate(f.readlines()):
-                if " | " in linea:
-                    p = linea.strip().split(" | ")
-                    registros.append({
-                        "id": i, 
-                        "nom": p[0].split(": ")[1], 
-                        "mes": p[3].split(": ")[1].split(" de ")[1],
-                        "dia": p[3].split(": ")[1].split(" de ")[0],
-                        "tel": p[1].split(": ")[1],
-                        "cor": p[2].split(": ")[1]
-                    })
-    except FileNotFoundError: pass
+        conn = conectar_db()
+        cursor = conn.cursor()
+        cursor.execute("SELECT id, nombre, telefono, correo, mes, dia FROM cumpleanos ORDER BY id ASC;")
+        filas = cursor.fetchall()
+        for f in filas:
+            registros.append({
+                "id": f[0],
+                "nom": f[1],
+                "tel": f[2],
+                "cor": f[3],
+                "mes": f[4],
+                "dia": f[5]
+            })
+        cursor.close()
+        conn.close()
+    except Exception as e:
+        print("Error al leer la base de datos:", e)
     return registros
 
 @app.route("/")
@@ -70,7 +107,6 @@ def home():
         </div>
         <form id="cumpleForm">
             <div class="form-group"><label>Nombre completo</label><input type="text" id="nombre" required></div>
-            <!-- pattern="[0-9]*" e inputmode="numeric" fuerzan el teclado numérico en el celular -->
             <div class="form-group"><label>Teléfono</label><input type="tel" id="telefono" pattern="[0-9]*" inputmode="numeric" placeholder="Solo números"></div>
             <div class="form-group"><label>Correo electrónico</label><input type="email" id="correo"></div>
             <div class="row">
@@ -126,21 +162,26 @@ def home():
 @app.route("/guardar", methods=["POST"])
 def guardar_datos():
     d = request.get_json()
-    
-    # REGLA 1: Convertir nombres a formato título (Ej: "mariana gomez" -> "Mariana Gomez")
     nombre_limpio = d['nombre'].strip().title()
-    
-    # REGLA 2: Convertir correo completamente a minúsculas
     correo_limpio = d['correo'].strip().lower()
-    
-    # REGLA 3: Filtrar teléfono para dejar estrictamente solo números
     telefono_crudo = d['telefono'].strip()
     telefono_limpio = "".join(re.findall(r'\\d+', telefono_crudo)) if telefono_crudo != "N/A" else "N/A"
     if not telefono_limpio: telefono_limpio = "N/A"
 
-    with open("cumpleanos.txt", "a", encoding="utf-8") as f:
-        f.write(f"Nombre: {nombre_limpio} | Tel: {telefono_limpio} | Correo: {correo_limpio} | Cumpleaños: {d['dia']} de {d['mes']}\n")
-    return jsonify({"status": "ok"})
+    try:
+        conn = conectar_db()
+        cursor = conn.cursor()
+        cursor.execute(
+            "INSERT INTO cumpleanos (nombre, telefono, correo, mes, dia) VALUES (%s, %s, %s, %s, %s);",
+            (nombre_limpio, telefono_limpio, correo_limpio, d['mes'], d['dia'])
+        )
+        conn.commit()
+        cursor.close()
+        conn.close()
+        return jsonify({"status": "ok"})
+    except Exception as e:
+        print("Error al guardar:", e)
+        return jsonify({"status": "error"}), 500
 
 @app.route("/eliminar", methods=["POST"])
 def eliminar_datos():
@@ -152,12 +193,16 @@ def eliminar_datos():
         return jsonify({"status": "error", "mensaje": "Clave incorrecta"}), 403
 
     try:
-        with open("cumpleanos.txt", "r", encoding="utf-8") as f: lineas = f.readlines()
-        with open("cumpleanos.txt", "w", encoding="utf-8") as f:
-            for i, l in enumerate(lineas):
-                if i != id_del: f.write(l)
+        conn = conectar_db()
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM cumpleanos WHERE id = %s;", (id_del,))
+        conn.commit()
+        cursor.close()
+        conn.close()
         return jsonify({"status": "ok"})
-    except: return jsonify({"status": "error"}), 500
+    except Exception as e:
+        print("Error al eliminar:", e)
+        return jsonify({"status": "error"}), 500
 
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=10000)

@@ -62,7 +62,7 @@ def home():
         for m in MESES_AÑO:
             cumples_mes = [c for c in cumples if c["mes"] == m]
             if cumples_mes:
-                html_regs += f'<h3 style="color:#ea580c; font-size:16px; margin:15px 0 10px 5px; border-bottom:1px solid #fed7aa; padding-bottom:4px; text-align:left;">🎁 {m}</h3>'
+                html_regs += f'<h3 style="color:#ea580c; font-size:16px; margin:15px 0 10px 5px; border-bottom:1px solid #fed7aa; padding-bottom:4px; text-align:left;">🎉 {m}</h3>'
                 for c in cumples_mes:
                     html_regs += f"""
                     <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:12px; border-radius:16px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">

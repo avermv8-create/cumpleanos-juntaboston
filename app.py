@@ -62,13 +62,13 @@ def home():
         for m in MESES_AÑO:
             cumples_mes = [c for c in cumples if c["mes"] == m]
             if cumples_mes:
-                html_regs += f'<h3 style="color:#ea580c; font-size:16px; margin:15px 0 10px 5px; border-bottom:1px solid #fed7aa; padding-bottom:4px; text-align:left;">📅 {m}</h3>'
+                html_regs += f'<h3 style="color:#ea580c; font-size:16px; margin:15px 0 10px 5px; border-bottom:1px solid #fed7aa; padding-bottom:4px; text-align:left;">🎁 {m}</h3>'
                 for c in cumples_mes:
                     html_regs += f"""
                     <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:12px; border-radius:16px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
                         <div style="text-align:left;">
                             <strong style="font-size:15px; color:#333;">{c['nom']}</strong><br>
-                            <span style="color:#6d28d9; font-size:14px; font-weight:500;">🎉 Día {c['dia']}</span>
+                            <span style="color:#6d28d9; font-size:14px; font-weight:500;">📅 Día {c['dia']}</span>
                         </div>
                         <button onclick="eliminarRegistro({c['id']})" style="background:none; border:none; cursor:pointer; font-size:16px; padding:4px;">❌</button>
                     </div>
@@ -80,7 +80,7 @@ def home():
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Junta Boston</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧡</text></svg>">
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎈</text></svg>">
         <style>
             *{{ margin:0; padding:0; box-sizing:border-box; font-family:sans-serif; }}
             body{{ min-height:100vh; padding:15px; display:flex; flex-direction:column; align-items:center; background:linear-gradient(135deg, #faf5ff, #fff7ed); }}
@@ -99,7 +99,7 @@ def home():
                 <span style="color: white; font-weight: bold; font-size: 24px; letter-spacing: 1px;">DCC</span>
             </div>
             <div style="font-size:12px; font-weight:700; color:#ea580c; letter-spacing:1px;">DEFENSA CIVIL COLOMBIANA</div>
-            <h1 style="color:#6d28d9; font-size:26px; margin-top:5px;">Registro de Cumpleaños</h1>
+            <h1 style="color:#6d28d9; font-size:26px; margin-top:5px;">📅 Registro de Cumpleaños</h1>
             <div style="color:#64748b;">Junta Boston</div>
         </div>
         <form id="cumpleForm">

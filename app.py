@@ -5,9 +5,6 @@ import os
 
 app = Flask(__name__)
 
-# CONFIGURACIÓN DE LA BASE DE DATOS
-# Render inyecta la URL de la base de datos automáticamente si la configuras,
-# o puedes pegar la "External Database URL" directamente entre las comillas si prefieres de forma manual:
 DATABASE_URL = os.environ.get('DATABASE_URL', "postgresql://mariana:BaeYxgeNHZJAYfee9syIbSfwyUcp2Tql@dpg-dcdiicdg1s2s738lamqg-a.oregon-postgres.render.com/juntaboston")
 
 MESES_AÑO = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
@@ -15,7 +12,6 @@ MESES_AÑO = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "A
 def conectar_db():
     return psycopg2.connect(DATABASE_URL, sslmode='require')
 
-# Crear la tabla automáticamente si no existe al arrancar
 def inicializar_tabla():
     try:
         conn = conectar_db()
@@ -47,12 +43,7 @@ def obtener_cumpleanos():
         filas = cursor.fetchall()
         for f in filas:
             registros.append({
-                "id": f[0],
-                "nom": f[1],
-                "tel": f[2],
-                "cor": f[3],
-                "mes": f[4],
-                "dia": f[5]
+                "id": f[0], "nom": f[1], "tel": f[2], "cor": f[3], "mes": f[4], "dia": f[5]
             })
         cursor.close()
         conn.close()
@@ -82,28 +73,34 @@ def home():
                         <button onclick="eliminarRegistro({c['id']})" style="background:none; border:none; cursor:pointer; font-size:16px; padding:4px;">❌</button>
                     </div>
                     """
+
     return f"""<!DOCTYPE html>
-    <html lang="es"><head><meta charset="UTF-8">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧡</text></svg>">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Junta Boston</title>
-    *{{ margin:0; padding:0; box-sizing:border-box; font-family:sans-serif; }}
-    body{{ min-height:100vh; padding:15px; display:flex; flex-direction:column; align-items:center; background:linear-gradient(135deg, #faf5ff, #fff7ed); }}
-    .card{{ width:100%; max-width:500px; background:#ffffff; border-radius:28px; overflow:hidden; box-shadow:0 15px 35px rgba(0,0,0,.08); margin-bottom:25px; padding:25px; }}
-    .form-group{{ margin-bottom:15px; }}
-    label{{ display:block; margin-bottom:6px; font-weight:600; color:#475569; font-size:14px; }}
-    input, select{{ width:100%; padding:12px; border:2px solid #e2e8f0; border-radius:14px; font-size:16px; }}
-    .row{{ display:grid; grid-template-columns:1fr 1fr; gap:15px; }}
-    button.submit{{ width:100%; padding:14px; border:none; border-radius:14px; background:linear-gradient(90deg, #8b5cf6, #f97316); color:white; font-size:16px; font-weight:600; cursor:pointer; }}
-    </style></head>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Junta Boston</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎉</text></svg>">
+        <style>
+            *{{ margin:0; padding:0; box-sizing:border-box; font-family:sans-serif; }}
+            body{{ min-height:100vh; padding:15px; display:flex; flex-direction:column; align-items:center; background:linear-gradient(135deg, #faf5ff, #fff7ed); }}
+            .card{{ width:100%; max-width:500px; background:#ffffff; border-radius:28px; overflow:hidden; box-shadow:0 15px 35px rgba(0,0,0,.08); margin-bottom:25px; padding:25px; }}
+            .form-group{{ margin-bottom:15px; }}
+            label{{ display:block; margin-bottom:6px; font-weight:600; color:#475569; font-size:14px; text-align:left; }}
+            input, select{{ width:100%; padding:12px; border:2px solid #e2e8f0; border-radius:14px; font-size:16px; box-sizing:border-box; }}
+            .row{{ display:grid; grid-template-columns:1fr 1fr; gap:15px; }}
+            button.submit{{ width:100%; padding:14px; border:none; border-radius:14px; background:linear-gradient(90deg, #8b5cf6, #f97316); color:white; font-size:16px; font-weight:600; cursor:pointer; margin-top:10px; }}
+        </style>
+    </head>
     <body>
     <div class="card">
         <div style="text-align:center; margin-bottom:20px;">
             <div style="width: 70px; height: 70px; background: #ea580c; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto; box-shadow: 0 4px 12px rgba(234,88,12,0.2);">
-                <span style="color: white; font-family: sans-serif; font-weight: bold; font-size: 24px; letter-spacing: 1px;">DC</span>
+                <span style="color: white; font-weight: bold; font-size: 24px; letter-spacing: 1px;">DC</span>
             </div>
-            <div style="font-size:12px; font-weight:700; color:#ea580c; letter-spacing:1px; font-family:sans-serif;">DEFENSA CIVIL COLOMBIANA</div>
-            <h1 style="color:#6d28d9; font-size:26px; font-family:sans-serif; margin-top:5px;">Registro de Cumpleaños</h1>
-            <div style="color:#64748b; font-family:sans-serif;">Junta Boston</div>
+            <div style="font-size:12px; font-weight:700; color:#ea580c; letter-spacing:1px;">DEFENSA CIVIL COLOMBIANA</div>
+            <h1 style="color:#6d28d9; font-size:26px; margin-top:5px;">Registro de Cumpleaños</h1>
+            <div style="color:#64748b;">Junta Boston</div>
         </div>
         <form id="cumpleForm">
             <div class="form-group"><label>Nombre completo</label><input type="text" id="nombre" required></div>

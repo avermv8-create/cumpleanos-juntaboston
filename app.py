@@ -38,15 +38,14 @@ def obtener_cumpleanos():
     registros = []
     try:
         conn = conectar_db()
-        cursor = conn.cursor()
-        cursor.execute("SELECT id, nombre, telefono, correo, mes, dia FROM cumpleanos ORDER BY id ASC;")
+               cursor = conn.cursor()
+        # 1. Aquí ordenamos numéricamente de menor a mayor
+        cursor.execute("SELECT id, nombre, telefono, correo, mes, dia FROM cumpleanos ORDER BY CAST(dia AS INTEGER) ASC;")
         filas = cursor.fetchall()
         for f in filas:
-total_registrados = len(cumples)
             registros.append({
                 "id": f[0], "nom": f[1], "tel": f[2], "cor": f[3], "mes": f[4], "dia": f[5]
             })
-        cursor.close()
         conn.close()
     except Exception as e:
         print("Error al leer la base de datos:", e)
@@ -95,11 +94,10 @@ def home():
     </head>
     <body>
     <div class="card">
-        <div style="text-align:center; margin-bottom:20px;">
-            <div style="width: 70px; height: 70px; background: #ea580c; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto; box-shadow: 0 4px 12px rgba(234,88,12,0.2);">
+              <div style="text-align:center; margin-bottom:20px;">
+            <div style="width: 70px; height: 70px; background: #ea580c; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto; box-shadow: 0 4px 12px rgba(234,88,12,0.2); border:none;">
                 <span style="color: white; font-weight: bold; font-size: 24px; letter-spacing: 1px;">DCC</span>
             </div>
-Calendario ({total_registrados} Registrados)
             <div style="font-size:12px; font-weight:700; color:#ea580c; letter-spacing:1px;">DEFENSA CIVIL COLOMBIANA</div>
             <h1 style="color:#6d28d9; font-size:26px; margin-top:5px;">Registro de Cumpleaños</h1>
             <div style="color:#64748b;">Junta Boston</div>
@@ -114,9 +112,8 @@ Calendario ({total_registrados} Registrados)
             </div>
             <button type="submit" class="submit">Guardar Registro</button>
         </form>
-    </div>
     <div class="card">
-        <h2 style="color:#6d28d9; font-size:20px; margin-bottom:15px; text-align:center;">📅 Calendario de la Junta</h2>
+        <h2 style="color:#6d28d9; font-size:20px; margin-bottom:15px; text-align:center;">📅 Calendario ({total_registrados} Registrados)</h2>
         <div id="lista">{html_regs}</div>
     </div>
     <script>
@@ -158,13 +155,20 @@ Calendario ({total_registrados} Registrados)
     }}
     </script></body></html>"""
 
+@app.route("/")
+def home():
+    cumples = obtener_cumpleanos()
+    # 2. Aquí es donde se cuenta de forma correcta y segura
+    total_registrados = len(cumples) 
+    html_regs = ""
+
 @app.route("/guardar", methods=["POST"])
 def guardar_datos():
     d = request.get_json()
     nombre_limpio = d['nombre'].strip().title()
     correo_limpio = d['correo'].strip().lower()
     telefono_crudo = d['telefono'].strip()
-    telefono_limpio = "".join(re.findall(r'\\d+', telefono_crudo)) if telefono_crudo != "N/A" else "N/A"
+    telefono_limpio = "".join(re.findall(r'\d+', telefono_crudo)) if telefono_crudo != "N/A" else "N/A"
     if not telefono_limpio: telefono_limpio = "N/A"
 
     try:

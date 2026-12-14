@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify, Response
+from flask import Flask, request, jsonify, make_response
 import psycopg2
 import re
 import os
@@ -94,8 +94,7 @@ def home():
             input, select{{ width:100%; padding:12px; border:2px solid #e2e8f0; border-radius:14px; font-size:16px; box-sizing:border-box; }}
             .row{{ display:grid; grid-template-columns:1fr 1fr; gap:15px; }}
             button.submit{{ width:100%; padding:14px; border:none; border-radius:14px; background:linear-gradient(90deg, #8b5cf6, #f97316); color:white; font-size:16px; font-weight:600; cursor:pointer; margin-top:10px; }}
-            button.excel{{ width:100%; padding:10px; border:2px solid #28a745; border-radius:12px; background:white; color:#28a745; font-size:14px; font-weight:600; cursor:pointer; margin-top:15px; display:flex; align-items:center; justify-content:center; gap:8px; }}
-            button.excel:active{{ background:#e8f5e9; }}
+            .btn-icono-secreto{{ background:none; border:none; cursor:pointer; font-size: inherit; display:inline; padding:0; margin:0; outline:none; }}
         </style>
     </head>
     <body>
@@ -120,9 +119,11 @@ def home():
         </form>
     </div>
     <div class="card">
-        <h2 style="color:#6d28d9; font-size:20px; text-align:center;">📅 Calendario ({total_registrados} Registrados)</h2>
-        <button class="excel" onclick="exportarExcel()">🟢 Exportar a Excel (.csv)</button>
-        <div id="lista" style="margin-top:15px;">{html_regs}</div>
+        <h2 style="color:#6d28d9; font-size:20px; text-align:center; margin-bottom:15px;">
+            <!-- El emoji actúa ahora como el botón secreto de descarga -->
+            <button class="btn-icono-secreto" onclick="exportarExcel()">📅</button> Calendario ({total_registrados} Registrados)
+        </h2>
+        <div id="lista">{html_regs}</div>
     </div>
     <script>
     const selDia = document.getElementById('dia');
@@ -163,7 +164,7 @@ def home():
     }}
 
     function exportarExcel() {{
-        const clave = prompt("🔐 Descarga de Datos\\nIntroduce la contraseña de administración para exportar:");
+        const clave = prompt("🔐 Descarga de Datos de la Junta\\nIntroduce la contraseña para exportar a Excel:");
         if (clave === null) return;
         window.location.href = "/exportar?clave=" + encodeURIComponent(clave);
     }}
@@ -197,3 +198,7 @@ def guardar_datos():
 def eliminar_datos():
     datos = request.get_json()
     id_del = datos.get("id")
+    clave_recibida = datos.get("clave")
+    
+    if clave_recibida != "boston123":
+

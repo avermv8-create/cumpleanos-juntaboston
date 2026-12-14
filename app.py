@@ -160,7 +160,7 @@ def exportar_datos():
     si = io.StringIO()
     cw = csv.writer(si, delimiter=',')
     
-    # Decirle a Excel que use la coma como separador de columnas
+    # Comando obligatorio para que Excel procese las columnas por comas
     si.write("sep=,\n")
     
     cw.writerow(["Nombre Completo", "Telefono", "Correo Electronico", "Mes Cumpleanos", "Dia"])
@@ -168,12 +168,14 @@ def exportar_datos():
         tel_formateado = f"'{c['tel']}" if c["tel"] != "N/A" else "N/A"
         cw.writerow([c["nom"], tel_formateado, c["cor"], c["mes"], c["dia"]])
         
-    # El truco definitivo: Agregamos el prefijo b'\xef\xbb\xbf' para forzar a Excel a leer tildes y eñes en español
-    datos_finales = b'\xef\xbb\xbf' + si.getvalue().encode('utf-8')
-    out = make_response(datos_finales)
-    out.headers["Content-Disposition"] = "attachment; filename=cumpleanos_junta_boston.csv"
-    out.headers["Content-type"] = "text/csv; charset=utf-8"
-    return out
+    # Extraemos el contenido de texto plano
+    contenido_texto = si.getvalue()
+    
+    # Forzamos la codificación binaria inyectando el prefijo BOM directamente
+    response = make_response(b'\xef\xbb\xbf' + contenido_texto.encode('utf-8'))
+    response.headers["Content-Disposition"] = "attachment; filename=cumpleanos_junta_boston.csv"
+    response.headers["Content-type"] = "text/csv; charset=utf-8"
+    return response
 
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=10000)

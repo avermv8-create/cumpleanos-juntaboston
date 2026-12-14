@@ -3,7 +3,6 @@ import psycopg2, re, os, csv, io
 
 app = Flask(__name__)
 
-# URL Directa de tu base de datos de Render (Corregida y verificada)
 DATABASE_URL = os.environ.get('DATABASE_URL', "postgresql://mariana:BaeYxgeNHZJAYfee9syIbSfwyUcp2Tql@dpg-dcdiicdg1s2s738lamqg-a.oregon-postgres.render.com/juntaboston")
 MESES_AÑO = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
 
@@ -157,11 +156,14 @@ def exportar_datos():
     if request.args.get("clave") != "boston123": return "❌ Clave incorrecta.", 403
     cumples = obtener_cumpleanos(); si = io.StringIO(); cw = csv.writer(si, delimiter=';')
     cw.writerow(["Nombre Completo", "Telefono", "Correo Electronico", "Mes Cumpleanos", "Dia"])
-    for c in cumples: cw.writerow([c["nom"], c["tel"], c["cor"], c["mes"], c["dia"]])
+    
+    for c in cumples:
+        # El truco: Anteponer '="\t"' fuerza a Excel a tratar la celda estrictamente como texto plano preservando todo
+        tel_formateado = f'="{c["tel"]}"' if c["tel"] != "N/A" else "N/A"
+        cw.writerow([c["nom"], tel_formateado, c["cor"], c["mes"], c["dia"]])
+        
     out = make_response(si.getvalue().encode('utf-8-sig'))
     out.headers["Content-Disposition"] = "attachment; filename=cumpleanos_junta_boston.csv"
-    out.headers["Content-type"] = "text/csv"
-    return out
 
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=10000)

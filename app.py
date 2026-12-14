@@ -4,7 +4,7 @@ import psycopg2, re, os, csv, io
 app = Flask(__name__)
 
 # URL Directa de tu base de datos de Render (Corregida y verificada)
-DATABASE_URL = "postgresql://mariana:BaeYxgeNHZJAYfee9syIbSfwyUcp2Tql@https://render.com"
+DATABASE_URL = os.environ.get('DATABASE_URL', "postgresql://mariana:BaeYxgeNHZJAYfee9syIbSfwyUcp2Tql@https://render.com")
 MESES_AÑO = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
 
 def conectar_db():

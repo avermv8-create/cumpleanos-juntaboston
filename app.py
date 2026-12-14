@@ -165,15 +165,15 @@ def exportar_datos():
     
     cw.writerow(["Nombre Completo", "Telefono", "Correo Electronico", "Mes Cumpleanos", "Dia"])
     for c in cumples:
-        # Agregamos una comilla simple al inicio del teléfono para que Excel lo lea como texto plano limpio
         tel_formateado = f"'{c['tel']}" if c["tel"] != "N/A" else "N/A"
         cw.writerow([c["nom"], tel_formateado, c["cor"], c["mes"], c["dia"]])
         
-    out = make_response(si.getvalue().encode('utf-8-sig'))
+    # El truco definitivo: Agregamos el prefijo b'\xef\xbb\xbf' para forzar a Excel a leer tildes y eñes en español
+    datos_finales = b'\xef\xbb\xbf' + si.getvalue().encode('utf-8')
+    out = make_response(datos_finales)
     out.headers["Content-Disposition"] = "attachment; filename=cumpleanos_junta_boston.csv"
-    out.headers["Content-type"] = "text/csv"
+    out.headers["Content-type"] = "text/csv; charset=utf-8"
     return out
 
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=10000)
-

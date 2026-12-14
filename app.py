@@ -198,3 +198,16 @@ def eliminar_datos():
     datos = request.get_json()
     id_del = datos.get("id")
 
+@app.route("/exportar", methods=["GET"])
+def exportar_datos():
+    if request.args.get("clave") != "boston123": return "❌ Clave incorrecta.", 403
+    cumples = obtener_cumpleanos(); si = io.StringIO(); cw = csv.writer(si, delimiter=';')
+    cw.writerow(["Nombre Completo", "Telefono", "Correo Electronico", "Mes Cumpleanos", "Dia"])
+    for c in cumples: cw.writerow([c["nom"], c["tel"], c["cor"], c["mes"], c["dia"]])
+    out = make_response(si.getvalue().encode('utf-8-sig'))
+    out.headers["Content-Disposition"] = "attachment; filename=cumpleanos_junta_boston.csv"
+    out.headers["Content-type"] = "text/csv"
+    return out
+
+if __name__ == "__main__":
+    app.run(host='0.0.0.0', port=10000)

@@ -5,6 +5,7 @@ import os
 
 app = Flask(__name__)
 
+# URL de conexión a la base de datos PostgreSQL de Render
 DATABASE_URL = os.environ.get('DATABASE_URL', "postgresql://mariana:BaeYxgeNHZJAYfee9syIbSfwyUcp2Tql@dpg-dcdiicdg1s2s738lamqg-a.oregon-postgres.render.com/juntaboston")
 
 MESES_AÑO = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
@@ -38,14 +39,15 @@ def obtener_cumpleanos():
     registros = []
     try:
         conn = conectar_db()
-               cursor = conn.cursor()
-        # 1. Aquí ordenamos numéricamente de menor a mayor
+        cursor = conn.cursor()
+        # Ordenamiento correcto numéricamente de menor a mayor
         cursor.execute("SELECT id, nombre, telefono, correo, mes, dia FROM cumpleanos ORDER BY CAST(dia AS INTEGER) ASC;")
         filas = cursor.fetchall()
         for f in filas:
             registros.append({
                 "id": f[0], "nom": f[1], "tel": f[2], "cor": f[3], "mes": f[4], "dia": f[5]
             })
+        cursor.close()
         conn.close()
     except Exception as e:
         print("Error al leer la base de datos:", e)
@@ -54,8 +56,9 @@ def obtener_cumpleanos():
 @app.route("/")
 def home():
     cumples = obtener_cumpleanos()
+    total_registrados = len(cumples) # Contador dinámico de compañeros
     html_regs = ""
-    
+
     if not cumples:
         html_regs = "<p style='text-align:center; color:#94a3b8; font-style:italic;'>Aún no hay compañeros registrados.</p>"
     else:
@@ -80,7 +83,7 @@ def home():
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Junta Boston</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧁</text></svg>">
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📅</text></svg>">
         <style>
             *{{ margin:0; padding:0; box-sizing:border-box; font-family:sans-serif; }}
             body{{ min-height:100vh; padding:15px; display:flex; flex-direction:column; align-items:center; background:linear-gradient(135deg, #faf5ff, #fff7ed); }}
@@ -94,7 +97,7 @@ def home():
     </head>
     <body>
     <div class="card">
-              <div style="text-align:center; margin-bottom:20px;">
+        <div style="text-align:center; margin-bottom:20px;">
             <div style="width: 70px; height: 70px; background: #ea580c; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto; box-shadow: 0 4px 12px rgba(234,88,12,0.2); border:none;">
                 <span style="color: white; font-weight: bold; font-size: 24px; letter-spacing: 1px;">DCC</span>
             </div>
@@ -112,6 +115,7 @@ def home():
             </div>
             <button type="submit" class="submit">Guardar Registro</button>
         </form>
+    </div>
     <div class="card">
         <h2 style="color:#6d28d9; font-size:20px; margin-bottom:15px; text-align:center;">📅 Calendario ({total_registrados} Registrados)</h2>
         <div id="lista">{html_regs}</div>
@@ -154,13 +158,6 @@ def home():
         }});
     }}
     </script></body></html>"""
-
-@app.route("/")
-def home():
-    cumples = obtener_cumpleanos()
-    # 2. Aquí es donde se cuenta de forma correcta y segura
-    total_registrados = len(cumples) 
-    html_regs = ""
 
 @app.route("/guardar", methods=["POST"])
 def guardar_datos():

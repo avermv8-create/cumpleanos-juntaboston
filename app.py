@@ -1,12 +1,14 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, Response
 import psycopg2
 import re
 import os
+import csv
+import io
 
 app = Flask(__name__)
 
 # URL de conexión a la base de datos PostgreSQL de Render
-DATABASE_URL = os.environ.get('DATABASE_URL', "postgresql://mariana:BaeYxgeNHZJAYfee9syIbSfwyUcp2Tql@dpg-dcdiicdg1s2s738lamqg-a.oregon-postgres.render.com/juntaboston")
+DATABASE_URL = os.environ.get('DATABASE_URL', "postgresql://mariana:BaeYxgeNHZJAYfee9syIbSfwyUcp2Tql@https://render.com")
 
 MESES_AÑO = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
 
@@ -40,7 +42,6 @@ def obtener_cumpleanos():
     try:
         conn = conectar_db()
         cursor = conn.cursor()
-        # Ordenamiento correcto numéricamente de menor a mayor
         cursor.execute("SELECT id, nombre, telefono, correo, mes, dia FROM cumpleanos ORDER BY CAST(dia AS INTEGER) ASC;")
         filas = cursor.fetchall()
         for f in filas:
@@ -56,7 +57,7 @@ def obtener_cumpleanos():
 @app.route("/")
 def home():
     cumples = obtener_cumpleanos()
-    total_registrados = len(cumples) # Contador dinámico de compañeros
+    total_registrados = len(cumples)
     html_regs = ""
 
     if not cumples:
@@ -93,6 +94,8 @@ def home():
             input, select{{ width:100%; padding:12px; border:2px solid #e2e8f0; border-radius:14px; font-size:16px; box-sizing:border-box; }}
             .row{{ display:grid; grid-template-columns:1fr 1fr; gap:15px; }}
             button.submit{{ width:100%; padding:14px; border:none; border-radius:14px; background:linear-gradient(90deg, #8b5cf6, #f97316); color:white; font-size:16px; font-weight:600; cursor:pointer; margin-top:10px; }}
+            button.excel{{ width:100%; padding:10px; border:2px solid #28a745; border-radius:12px; background:white; color:#28a745; font-size:14px; font-weight:600; cursor:pointer; margin-top:15px; display:flex; align-items:center; justify-content:center; gap:8px; }}
+            button.excel:active{{ background:#e8f5e9; }}
         </style>
     </head>
     <body>
@@ -117,8 +120,9 @@ def home():
         </form>
     </div>
     <div class="card">
-        <h2 style="color:#6d28d9; font-size:20px; margin-bottom:15px; text-align:center;">📅 Calendario ({total_registrados} Registrados)</h2>
-        <div id="lista">{html_regs}</div>
+        <h2 style="color:#6d28d9; font-size:20px; text-align:center;">📅 Calendario ({total_registrados} Registrados)</h2>
+        <button class="excel" onclick="exportarExcel()">🟢 Exportar a Excel (.csv)</button>
+        <div id="lista" style="margin-top:15px;">{html_regs}</div>
     </div>
     <script>
     const selDia = document.getElementById('dia');
@@ -157,6 +161,12 @@ def home():
             }}
         }});
     }}
+
+    function exportarExcel() {{
+        const clave = prompt("🔐 Descarga de Datos\\nIntroduce la contraseña de administración para exportar:");
+        if (clave === null) return;
+        window.location.href = "/exportar?clave=" + encodeURIComponent(clave);
+    }}
     </script></body></html>"""
 
 @app.route("/guardar", methods=["POST"])
@@ -187,22 +197,3 @@ def guardar_datos():
 def eliminar_datos():
     datos = request.get_json()
     id_del = datos.get("id")
-    clave_recibida = datos.get("clave")
-    
-    if clave_recibida != "boston123":
-        return jsonify({"status": "error", "mensaje": "Clave incorrecta"}), 403
-
-    try:
-        conn = conectar_db()
-        cursor = conn.cursor()
-        cursor.execute("DELETE FROM cumpleanos WHERE id = %s;", (id_del,))
-        conn.commit()
-        cursor.close()
-        conn.close()
-        return jsonify({"status": "ok"})
-    except Exception as e:
-        print("Error al eliminar:", e)
-        return jsonify({"status": "error"}), 500
-
-if __name__ == "__main__":
-    app.run(host='0.0.0.0', port=10000)

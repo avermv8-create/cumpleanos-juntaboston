@@ -3,7 +3,7 @@ import psycopg2, re, os, csv, io
 
 app = Flask(__name__)
 
-DATABASE_URL = os.environ.get('DATABASE_URL', "postgresql://mariana:BaeYxgeNHZJAYfee9syIbSfwyUcp2Tql@https://render.com")
+DATABASE_URL = os.environ.get('DATABASE_URL', "postgresql://mariana:BaeYxgeNHZJAYfee9syIbSfwyUcp2Tql@dpg-dcdiicdg1s2s738lamqg-a.oregon-postgres.render.com/juntaboston")
 MESES_AÑO = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
 
 def conectar_db():
@@ -153,22 +153,27 @@ def eliminar_datos():
 
 @app.route("/exportar", methods=["GET"])
 def exportar_datos():
-    if request.args.get("clave") != "boston123": return "❌ Clave incorrecta.", 403
-    cumples = obtener_cumpleanos(); si = io.StringIO(); cw = csv.writer(si, delimiter=',')
+    if request.args.get("clave") != "boston123": 
+        return "❌ Clave incorrecta.", 403
+        
+    cumples = obtener_cumpleanos()
+    si = io.StringIO()
+    cw = csv.writer(si, delimiter=',')
     
-    # Añadimos una instrucción arriba para decirle a Excel exactamente qué separador estamos usando
+    # Decirle a Excel que use la coma como separador de columnas
     si.write("sep=,\n")
     
     cw.writerow(["Nombre Completo", "Telefono", "Correo Electronico", "Mes Cumpleanos", "Dia"])
     for c in cumples:
-        # Forzamos el formato de texto limpio agregando un espacio invisible al inicio del teléfono
+        # Agregamos una comilla simple al inicio del teléfono para que Excel lo lea como texto plano limpio
         tel_formateado = f"'{c['tel']}" if c["tel"] != "N/A" else "N/A"
         cw.writerow([c["nom"], tel_formateado, c["cor"], c["mes"], c["dia"]])
         
-out = make_response(si.getvalue().encode('utf-8-sig'))
-out.headers["Content-Disposition"] = "attachment; filename=cumpleanos_junta_boston.csv"
-out.headers["Content-type"] = "text/csv"
-return out
+    out = make_response(si.getvalue().encode('utf-8-sig'))
+    out.headers["Content-Disposition"] = "attachment; filename=cumpleanos_junta_boston.csv"
+    out.headers["Content-type"] = "text/csv"
+    return out
 
-if name == "main":
-app.run(host='0.0.0.0', port=10000)
+if __name__ == "__main__":
+    app.run(host='0.0.0.0', port=10000)
+

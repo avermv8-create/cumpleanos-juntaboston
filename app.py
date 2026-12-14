@@ -201,4 +201,3 @@ def eliminar_datos():
     clave_recibida = datos.get("clave")
     
     if clave_recibida != "boston123":
-
